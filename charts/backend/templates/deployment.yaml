@@ -20,12 +20,20 @@ spec:
         {{- include "course-intelligence-backend.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: api
     spec:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       initContainers:
         # Apply Alembic migrations before the API starts. Idempotent — safe
         # on every rollout. Only needs DATABASE_URL.
         - name: migrate
           image: {{ include "course-intelligence-backend.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           command: ["uv", "run", "alembic", "upgrade", "head"]
           env:
             - name: DATABASE_URL
@@ -41,6 +49,10 @@ spec:
         - name: api
           image: {{ include "course-intelligence-backend.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           command: ["uv", "run", "python", "main.py", "api"]
           ports:
             - name: http

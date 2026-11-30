@@ -11,8 +11,8 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# --- Stage 2: serve with nginx ---
-FROM nginx:alpine
+# --- Stage 2: serve with unprivileged nginx (UID 101, port 8080) ---
+FROM nginxinc/nginx-unprivileged:alpine
 
 # SPA fallback + /api proxy config. Placed under /etc/nginx/templates so the
 # nginx image's entrypoint runs envsubst on it at container start, injecting
@@ -27,6 +27,6 @@ COPY default.conf.template /etc/nginx/templates/default.conf.template
 # Static assets from the build stage
 COPY --from=build /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080
 
 CMD ["nginx", "-g", "daemon off;"]

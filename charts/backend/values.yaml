@@ -35,9 +35,9 @@ llm:
     apiKey: ""              # -> Secret key `azure-openai-api-key` / env AZURE_OPENAI_API_KEY
   litellm:
     model: "default-fast"   # LiteLLM model alias (non-secret); API key/base URL come from envFrom
-  # Name of a pre-existing Secret holding LLM credentials (keys:
-  # api-key, azure-openai-api-key). When set, the chart references it
-  # instead of creating its own (Vault-ready). Ignored when provider=litellm.
+  # Name of a pre-existing Secret holding LLM credentials. For ollama/azure
+  # it supplies api-key / azure-openai-api-key instead of a chart-managed
+  # Secret; for provider=litellm it is mounted via envFrom on worker/gateway.
   existingSecret: ""
 
 # ── LLM gateway deployment (Step 9) ─────────────────────────
@@ -110,6 +110,18 @@ redis:
     enabled: false
     size: 1Gi
     storageClass: ""
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    runAsGroup: 999
+    fsGroup: 999
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
   nodeSelector: {}
   tolerations: []
   affinity: {}
@@ -139,6 +151,19 @@ seaweedfs:
   persistence:
     size: 30Gi
     storageClass: ""
+    labels: {}
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
   # Optional; the namespace LimitRange applies defaults when empty.
   resources: {}
   nodeSelector: {}
@@ -163,6 +188,20 @@ probes:
     periodSeconds: 10
 
 resources: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
 
 nodeSelector: {}
 tolerations: []

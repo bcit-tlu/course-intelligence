@@ -21,10 +21,18 @@ spec:
         {{- include "course-intelligence-backend.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: gateway
     spec:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: gateway
           image: {{ include "course-intelligence-backend.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           command: ["uv", "run", "python", "main.py", "gateway"]
           env:
             - name: GATEWAY_PORT
@@ -44,6 +52,10 @@ spec:
             # Provider selection + Ollama/Azure non-secret settings.
             - configMapRef:
                 name: {{ $fullname }}-config
+            {{- if and (eq .Values.llm.provider "litellm") .Values.llm.existingSecret }}
+            - secretRef:
+                name: {{ .Values.llm.existingSecret }}
+            {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.gateway.port }}

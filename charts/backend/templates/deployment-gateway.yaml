@@ -49,13 +49,14 @@ spec:
               value: {{ .Values.observability.environment | quote }}
             {{- end }}
           envFrom:
-            # Provider selection + Ollama/Azure non-secret settings.
-            - configMapRef:
-                name: {{ $fullname }}-config
             {{- if and (eq .Values.llm.provider "litellm") .Values.llm.existingSecret }}
             - secretRef:
                 name: {{ .Values.llm.existingSecret }}
             {{- end }}
+            # Provider selection + Ollama/Azure non-secret settings (placed after
+            # secretRef so chart-managed LITELLM_MODEL always takes precedence).
+            - configMapRef:
+                name: {{ $fullname }}-config
           ports:
             - name: http
               containerPort: {{ .Values.gateway.port }}

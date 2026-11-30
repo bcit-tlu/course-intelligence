@@ -41,12 +41,12 @@ spec:
           {{- end }}
           command: ["uv", "run", "python", "main.py", "worker"]
           envFrom:
-            - configMapRef:
-                name: {{ $fullname }}-config
             {{- if and (eq .Values.llm.provider "litellm") .Values.llm.existingSecret }}
             - secretRef:
                 name: {{ .Values.llm.existingSecret }}
             {{- end }}
+            - configMapRef:
+                name: {{ $fullname }}-config
           env:
             {{- include "course-intelligence-backend.coreEnv" . | nindent 12 }}
             {{- include "course-intelligence-backend.llmCredsEnv" . | nindent 12 }}

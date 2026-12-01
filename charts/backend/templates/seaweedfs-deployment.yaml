@@ -52,16 +52,17 @@ spec:
           {{- end }}
           # Vendor-neutral S3_* env names at the pod level; the wrapper
           # translates to the AWS_* names `weed mini` reads (S3-SDK
-          # convention). Nothing here talks to Amazon AWS. Invokes `weed`
-          # directly as UID 1000 (Pod Security `restricted` — no root drop).
-          # Unused listeners are disabled.
+          # convention). Nothing here talks to Amazon AWS. Under UID 1000
+          # `/entrypoint.sh` skips its root-only privilege drop while keeping
+          # `GODEBUG=fips140=on` and `-logtostderr=true`. Unused listeners are
+          # disabled.
           command:
             - /bin/sh
             - -c
             - |
               export AWS_ACCESS_KEY_ID="$S3_ACCESS_KEY"
               export AWS_SECRET_ACCESS_KEY="$S3_SECRET_KEY"
-              exec weed -logtostderr=true mini -dir=/data \
+              exec /entrypoint.sh mini -dir=/data \
                 -webdav=false -s3.port.iceberg=0 -s3.port.lance=0
           {{- with .Values.seaweedfs.resources }}
           resources:

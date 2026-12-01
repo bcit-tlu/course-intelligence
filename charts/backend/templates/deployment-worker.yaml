@@ -27,12 +27,24 @@ spec:
         {{- include "course-intelligence-backend.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: worker
     spec:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: worker
           image: {{ include "course-intelligence-backend.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           command: ["uv", "run", "python", "main.py", "worker"]
           envFrom:
+            {{- if and (eq .Values.llm.provider "litellm") .Values.llm.existingSecret }}
+            - secretRef:
+                name: {{ .Values.llm.existingSecret }}
+            {{- end }}
             - configMapRef:
                 name: {{ $fullname }}-config
           env:

@@ -35,9 +35,13 @@ llm:
     apiKey: ""              # -> Secret key `azure-openai-api-key` / env AZURE_OPENAI_API_KEY
   litellm:
     model: "default-fast"   # LiteLLM model alias (non-secret); API key/base URL come from envFrom
-  # Name of a pre-existing Secret holding LLM credentials. For ollama/azure
-  # it supplies api-key / azure-openai-api-key instead of a chart-managed
-  # Secret; for provider=litellm it is mounted via envFrom on worker/gateway.
+  # Name of a pre-existing Secret holding LLM credentials.
+  # - ollama/azure: supplies hyphenated keys (`api-key`, `azure-openai-api-key`)
+  #   instead of a chart-managed Secret.
+  # - litellm: mounted via `envFrom` on worker/gateway, so keys must be valid
+  #   env var names (`LITELLM_API_KEY`, `LITELLM_API_BASE`; hyphenated keys are
+  #   ignored by kubelet). Chart-managed `LITELLM_MODEL` in the ConfigMap takes
+  #   precedence over any `LITELLM_MODEL` key in the Secret.
   existingSecret: ""
 
 # ── LLM gateway deployment (Step 9) ─────────────────────────

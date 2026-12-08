@@ -6,7 +6,10 @@ import importlib
 
 import opentelemetry.trace as _trace_mod
 import opentelemetry.metrics._internal as _metrics_mod
-import opentelemetry._logs._internal as _logs_mod
+try:
+    import opentelemetry.logs._internal as _logs_mod
+except ModuleNotFoundError:  # opentelemetry-api < 1.46
+    import opentelemetry._logs._internal as _logs_mod
 from opentelemetry import trace, metrics, _logs
 from opentelemetry._logs import LogRecord
 from opentelemetry.sdk._logs import LoggerProvider
@@ -24,7 +27,10 @@ class _CapturingLogProcessor:
     def on_emit(self, log_record) -> None:
         self.records.append(log_record.log_record)
 
-    def shutdown(self) -> None:
+    def enabled(self, **kwargs) -> bool:
+        return True
+
+    def shutdown(self, timeout_millis: float = 30000) -> None:
         pass
 
     def force_flush(self, timeout_millis: int = 30000) -> bool:

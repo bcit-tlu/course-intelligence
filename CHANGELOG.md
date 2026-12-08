@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.4.0](https://github.com/bcit-tlu/course-intelligence/compare/backend-v1.3.0...backend-v1.4.0) (2026-12-08)
+
+
+### Features
+
+* harden images and Helm charts for Pod Security restricted ([0cb86c5](https://github.com/bcit-tlu/course-intelligence/commit/0cb86c51eb0723322a626a1071dac24877d6f76c))
+
+
+### Bug Fixes
+
+* **chart:** keep /entrypoint.sh for SeaweedFS under UID 1000 ([53749cf](https://github.com/bcit-tlu/course-intelligence/commit/53749cfc6c943ff2e05d73a030b2004b985589da))
+* **chart:** match redis:7-alpine GID 1000 and set fsGroupChangePolicy OnRootMismatch ([1c4e7bb](https://github.com/bcit-tlu/course-intelligence/commit/1c4e7bb7100b109a74a8c74ea33d5733d632942e))
+* **chart:** pass -logtostderr=true to weed mini ([8fc2f13](https://github.com/bcit-tlu/course-intelligence/commit/8fc2f13e2acdea410bf60c18803e91dd16060010))
+* **chart:** place llm secretRef before configMapRef so chart model wins ([c51d5e9](https://github.com/bcit-tlu/course-intelligence/commit/c51d5e927101dcaae40fff76bfaf5491c34bed97))
+* **docker:** switch to non-root user before uv sync to avoid duplicate layers ([f1f096a](https://github.com/bcit-tlu/course-intelligence/commit/f1f096a6c5ade8c1fb907b415cbd3941ab9505ad))
+* **tests:** support opentelemetry-api/sdk 1.46 logs module and LogRecordProcessor ([78e14cb](https://github.com/bcit-tlu/course-intelligence/commit/78e14cb176900c5671c787d818f6fbd5a64128c3))
+
+
+### Documentation
+
+* **chart:** document LiteLLM envFrom keys for llm.existingSecret ([12f38fc](https://github.com/bcit-tlu/course-intelligence/commit/12f38fc56dc5883c304d7dfb474922bf589a494e))
+
 ## [1.3.0](https://github.com/bcit-tlu/course-intelligence/compare/backend-v1.2.0...backend-v1.3.0) (2026-10-29)
 
 

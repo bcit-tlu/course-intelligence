@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/bcit-tlu/course-intelligence/compare/studio-v1.1.0...studio-v1.2.0) (2026-12-08)
+
+
+### Features
+
+* harden images and Helm charts for Pod Security restricted ([0cb86c5](https://github.com/bcit-tlu/course-intelligence/commit/0cb86c51eb0723322a626a1071dac24877d6f76c))
+
 ## [1.1.0](https://github.com/bcit-tlu/course-intelligence/compare/studio-v1.0.0...studio-v1.1.0) (2026-10-29)
 
 

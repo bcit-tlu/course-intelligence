@@ -38,18 +38,24 @@ spec:
         {{- include "course-intelligence-backend.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: seaweedfs
     spec:
+      {{- with .Values.seaweedfs.podSecurityContext }}
       securityContext:
-        # Image runs as seaweed (1000); avoids a recursive chown on start.
-        fsGroup: 1000
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: seaweedfs
           image: {{ .Values.seaweedfs.image | quote }}
           imagePullPolicy: IfNotPresent
+          {{- with .Values.seaweedfs.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           # Vendor-neutral S3_* env names at the pod level; the wrapper
           # translates to the AWS_* names `weed mini` reads (S3-SDK
-          # convention). Nothing here talks to Amazon AWS. `exec` keeps
-          # the image entrypoint (root→seaweed drop, /data perms) with
-          # correct signal handling. Unused listeners are disabled.
+          # convention). Nothing here talks to Amazon AWS. Under UID 1000
+          # `/entrypoint.sh` skips its root-only privilege drop while keeping
+          # `GODEBUG=fips140=on` and `-logtostderr=true`. Unused listeners are
+          # disabled.
           command:
             - /bin/sh
             - -c

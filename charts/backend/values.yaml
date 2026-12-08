@@ -35,9 +35,13 @@ llm:
     apiKey: ""              # -> Secret key `azure-openai-api-key` / env AZURE_OPENAI_API_KEY
   litellm:
     model: "default-fast"   # LiteLLM model alias (non-secret); API key/base URL come from envFrom
-  # Name of a pre-existing Secret holding LLM credentials (keys:
-  # api-key, azure-openai-api-key). When set, the chart references it
-  # instead of creating its own (Vault-ready). Ignored when provider=litellm.
+  # Name of a pre-existing Secret holding LLM credentials.
+  # - ollama/azure: supplies hyphenated keys (`api-key`, `azure-openai-api-key`)
+  #   instead of a chart-managed Secret.
+  # - litellm: mounted via `envFrom` on worker/gateway, so keys must be valid
+  #   env var names (`LITELLM_API_KEY`, `LITELLM_API_BASE`; hyphenated keys are
+  #   ignored by kubelet). Chart-managed `LITELLM_MODEL` in the ConfigMap takes
+  #   precedence over any `LITELLM_MODEL` key in the Secret.
   existingSecret: ""
 
 # ── LLM gateway deployment (Step 9) ─────────────────────────
@@ -110,6 +114,19 @@ redis:
     enabled: false
     size: 1Gi
     storageClass: ""
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
   nodeSelector: {}
   tolerations: []
   affinity: {}
@@ -139,6 +156,19 @@ seaweedfs:
   persistence:
     size: 30Gi
     storageClass: ""
+    labels: {}
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
   # Optional; the namespace LimitRange applies defaults when empty.
   resources: {}
   nodeSelector: {}
@@ -163,6 +193,20 @@ probes:
     periodSeconds: 10
 
 resources: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
 
 nodeSelector: {}
 tolerations: []
